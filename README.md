@@ -23,8 +23,8 @@ GameBar — учебный веб-сайт для просмотра рейти�
 
 ## Ссылки
 
-- **Сайт:** 
-- **GitHub:** 
+- **Сайт:** https://st961623-lang.github.io/my-game-site1/
+- **GitHub:** https://github.com/st961623-lang/my-game-site1.git
 
 ## Запуск
 
