@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таблица рекордов — GameBar</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <input type="checkbox" id="burger-toggle" class="burger-toggle">
+
+            <label for="burger-toggle" class="burger-button">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+
+            <ul class="main-nav">
+                <li class="nav-brand">
+                    <a href="index.html">GameBar</a>
+                </li>
+
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="games.html">Наши игры</a></li>
+                <li><a href="leaderboard.html">Таблица рекордов</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+
+                <li id="admin-nav-item" style="display: none;">
+                    <a href="admin.html">Админ-панель</a>
+                </li>
+
+                <li class="auth-nav-item">
+                    <button type="button" class="login-btn" id="login-btn">
+                        Войти
+                    </button>
+
+                    <div class="user-menu" id="user-menu" style="display: none;">
+                        <span class="user-name" id="user-name"></span>
+                        <button type="button" class="logout-btn-small" id="logout-btn">
+                            Выйти
+                        </button>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="leaderboard-section">
+            <h2> Таблица рекордов</h2>
+
+            <form id="score-form" class="score-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="player-name">Имя игрока:</label>
+                        <input type="text" id="player-name" placeholder="Ваше имя" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="player-score">Очки:</label>
+                        <input type="number" id="player-score" placeholder="1000" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="game-title">Игра:</label>
+                        <select id="game-title" required>
+                            <option value="">Выберите игру</option>
+                            <option value="Cyberpunk 2077">Cyberpunk 2077</option>
+                            <option value="Dota 2">Dota 2</option>
+                            <option value="PUBG: BATTLEGROUNDS">PUBG: BATTLEGROUNDS</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="score-btn"> Добавить</button>
+                </div>
+            </form>
+
+            <div class="leaderboard-filter">
+                <label for="leaderboard-game-filter">Фильтр по игре:</label>
+                <select id="leaderboard-game-filter">
+                    <option value="">Все игры</option>
+                    <option value="Cyberpunk 2077">Cyberpunk 2077</option>
+                    <option value="Dota 2">Dota 2</option>
+                    <option value="PUBG: BATTLEGROUNDS">PUBG: BATTLEGROUNDS</option>
+                </select>
+            </div>
+
+            <div class="leaderboard-table-wrapper">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Место</th>
+                            <th>Игрок</th>
+                            <th>Очки</th>
+                            <th>Игра</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="leaderboard-body">
+                        <tr>
+                            <td colspan="4" style="text-align: center;">Загрузка...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p><a href="index.html">На главную</a> · <a href="site2.html">Вторая страница</a> · <a href="https://ruc.su" target="_blank">Сайт университета</a></p>
+    </footer>
+
+    <script src="js/script.js"></script>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnuiItmg8EXT2oyz1BpGPKghb0qE009Rk",
+            authDomain: "my-site-ef3a3.firebaseapp.com",
+            projectId: "my-site-ef3a3",
+            storageBucket: "my-site-ef3a3.firebasestorage.app",
+            messagingSenderId: "676515332915",
+            appId: "1:676515332915:web:fcdee0ab9138a6f89e3446"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        window.db = db;
+        window.auth = auth;
+        window.firebaseReady = true;
+
+        console.log(' Firebase подключен на leaderboard.html');
+    </script>
+
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-modal-window">
+
+            <button type="button" class="modal-close" id="close-auth-modal">
+                &times;
+            </button>
+
+            <h2 class="auth-title">Учётная запись GameBar</h2>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="login-tab">
+                    Вход
+                </button>
+
+                <button type="button" class="auth-tab" id="register-tab">
+                    Регистрация
+                </button>
+            </div>
+
+            <form class="auth-form" id="login-form">
+
+                <div class="form-group">
+                    <label for="login-email">Электронная почта</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        placeholder="example@mail.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Пароль</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Введите пароль"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-btn">
+                    Войти
+                </button>
+
+            </form>
+
+            <form class="auth-form" id="register-form" style="display: none;">
+
+                <div class="form-group">
+                    <label for="register-name">Имя пользователя</label>
+                    <input
+                        type="text"
+                        id="register-name"
+                        placeholder="Как вас называть?"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">Электронная почта</label>
+                    <input
+                        type="email"
+                        id="register-email"
+                        placeholder="example@mail.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">Пароль</label>
+                    <input
+                        type="password"
+                        id="register-password"
+                        placeholder="Минимум 6 символов"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-btn">
+                    Зарегистрироваться
+                </button>
+
+            </form>
+
+            <p id="auth-message"></p>
+
+        </div>
+    </div>
+</body>
+</html>
